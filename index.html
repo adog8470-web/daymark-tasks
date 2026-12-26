@@ -1,0 +1,920 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daymark — Productivity Dashboard</title>
+
+<style>
+:root {
+  --bg: #0b0f0e;
+  --panel: #131a17;
+  --panel2: #19221d;
+  --border: #29372e;
+  --text: #f1f5f1;
+  --muted: #8e9d92;
+  --green: #67e69a;
+  --red: #ff6868;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: radial-gradient(ellipse at top, #14251b 0%, var(--bg) 48%);
+  color: var(--text);
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  min-height: 100vh;
+}
+
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; }
+
+.app {
+  max-width: 1160px;
+  margin: auto;
+  padding: 30px 22px 55px;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 30px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo {
+  width: 43px;
+  height: 43px;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #8bf4ae, #26985c);
+  display: grid;
+  place-items: center;
+  color: #092114;
+  font-size: 24px;
+  font-weight: 900;
+  box-shadow: 0 0 25px #4bdb8325;
+}
+
+.brand h1 { font-size: 22px; margin: 0; letter-spacing: -0.8px; }
+.brand p { color: var(--muted); font-size: 12px; margin: 4px 0 0; }
+
+.date-pill {
+  border: 1px solid var(--border);
+  border-radius: 30px;
+  padding: 10px 14px;
+  color: #bdc9c0;
+  font-size: 12px;
+}
+
+nav {
+  display: flex;
+  gap: 7px;
+  background: #111713;
+  border: 1px solid var(--border);
+  padding: 6px;
+  border-radius: 15px;
+  margin-bottom: 30px;
+  width: fit-content;
+  max-width: 100%;
+}
+
+nav button {
+  border: 0;
+  color: var(--muted);
+  background: transparent;
+  padding: 11px 22px;
+  border-radius: 10px;
+  font-weight: 650;
+}
+
+nav button.active {
+  color: #c8ffda;
+  background: #20392a;
+}
+
+.page { display: none; }
+.page.active { display: block; }
+
+.eyebrow {
+  color: var(--green);
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+h2 {
+  font-size: clamp(25px, 4vw, 35px);
+  letter-spacing: -1.2px;
+  margin: 9px 0;
+}
+
+.subtitle {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.65;
+  margin: 0 0 24px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.stat, .panel {
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: linear-gradient(145deg, #17201b, #111713);
+}
+
+.stat { padding: 20px; }
+.stat-label { color: var(--muted); font-size: 12px; }
+.stat-number { font-size: 32px; font-weight: 800; margin: 10px 0 5px; letter-spacing: -1px; }
+.stat-note { color: #a4b4a8; font-size: 11px; }
+
+.panel { padding: 23px; margin-bottom: 20px; }
+.panel-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 17px;
+}
+.panel-heading h3 { margin: 0; font-size: 16px; }
+.small-muted { font-size: 11px; color: var(--muted); }
+
+.add-form {
+  display: grid;
+  grid-template-columns: 1fr 150px auto;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+input, select, textarea {
+  min-width: 0;
+  color: var(--text);
+  background: #0c120e;
+  border: 1px solid #344438;
+  border-radius: 11px;
+  padding: 13px 14px;
+  outline: none;
+}
+
+input:focus, select:focus, textarea:focus { border-color: var(--green); }
+
+.primary {
+  border: 0;
+  border-radius: 11px;
+  background: var(--green);
+  color: #0a2113;
+  padding: 12px 17px;
+  font-weight: 800;
+}
+.primary:hover { filter: brightness(1.08); }
+
+.filters { display: flex; gap: 7px; margin-bottom: 15px; flex-wrap: wrap; }
+.filter {
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 7px 12px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.filter.active { background: #243a2b; color: #c6f8d5; border-color: #395b43; }
+
+.task-list { display: grid; gap: 9px; }
+
+.task {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #111813;
+  border: 1px solid #26342a;
+  border-radius: 13px;
+  padding: 14px;
+}
+
+.task-check {
+  width: 21px;
+  height: 21px;
+  flex: 0 0 21px;
+  accent-color: var(--green);
+  cursor: pointer;
+}
+
+.task-content { flex: 1; min-width: 0; }
+.task-name { overflow-wrap: anywhere; font-size: 14px; }
+.task.done .task-name { text-decoration: line-through; color: #718078; }
+.task.high { border-color: #613333; background: #211515; }
+.task.high:not(.done) .task-name { color: var(--red); font-weight: 850; }
+.priority-tag {
+  display: inline-block;
+  color: var(--red);
+  border: 1px solid #713c3c;
+  border-radius: 5px;
+  padding: 3px 6px;
+  font-size: 9px;
+  font-weight: 900;
+  margin-top: 6px;
+  letter-spacing: .6px;
+}
+.task.done .priority-tag { opacity: .6; }
+.delete-btn {
+  border: 0;
+  color: #849287;
+  background: transparent;
+  font-size: 18px;
+  padding: 5px;
+}
+.delete-btn:hover { color: var(--red); }
+
+.empty {
+  text-align: center;
+  padding: 35px 10px;
+  color: var(--muted);
+  border: 1px dashed #304034;
+  border-radius: 13px;
+  font-size: 13px;
+}
+.empty strong { display: block; color: #d8e6da; margin-bottom: 6px; }
+
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.heatmap {
+  display: grid;
+  grid-template-rows: repeat(7, 14px);
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 5px;
+  overflow-x: auto;
+  padding: 5px 0 12px;
+}
+
+.heat-cell {
+  min-width: 9px;
+  border-radius: 4px;
+  background: #202a23;
+  border: 1px solid #2b3930;
+}
+.heat-cell:hover { outline: 2px solid #b5f5c8; outline-offset: 1px; }
+.heat-cell.future { opacity: .25; }
+.heat-cell.level-1 { background: #214d32; border-color: #285c3a; }
+.heat-cell.level-2 { background: #277e46; border-color: #338f52; }
+.heat-cell.level-3 { background: #38b963; border-color: #45c972; }
+.heat-cell.level-4 { background: #86f2a8; border-color: #86f2a8; }
+
+.legend {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 10px;
+  margin-top: 8px;
+}
+.legend .heat-cell { width: 13px; height: 13px; }
+
+.chart-wrap { width: 100%; overflow: hidden; }
+#weekChart { display: block; width: 100%; height: auto; min-height: 180px; }
+.chart-grid { stroke: #2b392f; stroke-dasharray: 4 5; }
+.chart-label { fill: #95a599; font-size: 11px; }
+.chart-value { fill: #baf7cb; font-size: 10px; font-weight: 700; }
+
+.week-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-top: 1px solid var(--border);
+  padding-top: 15px;
+  margin-top: 8px;
+}
+.week-summary strong { font-size: 24px; }
+.week-summary span { color: var(--muted); font-size: 11px; }
+
+.profile-hero {
+  border: 1px solid #31513a;
+  border-radius: 22px;
+  padding: 30px;
+  background: radial-gradient(ellipse at top right, #244832, #131b16 65%);
+  margin-bottom: 20px;
+}
+.avatar {
+  width: 70px;
+  height: 70px;
+  display: grid;
+  place-items: center;
+  border-radius: 22px;
+  background: #2d5038;
+  color: #a8f5bd;
+  font-size: 31px;
+  margin-bottom: 20px;
+}
+.profile-hero h2 { margin-bottom: 4px; }
+.profile-hero .subtitle { margin-bottom: 0; }
+.profile-form { display: grid; gap: 14px; }
+.profile-form label { display: grid; gap: 8px; font-size: 12px; color: #b7c7bb; }
+textarea { resize: vertical; min-height: 100px; line-height: 1.6; }
+.note { color: var(--muted); font-size: 11px; line-height: 1.6; }
+
+@media (max-width: 700px) {
+  .app { padding: 22px 13px 40px; }
+  .stats { gap: 8px; }
+  .stat { padding: 14px 11px; }
+  .stat-number { font-size: 25px; }
+  .stat-label { font-size: 10px; }
+  .two-col { grid-template-columns: 1fr; }
+  .add-form { grid-template-columns: 1fr 120px; }
+  .add-form .primary { grid-column: 1 / -1; }
+  .panel { padding: 17px; }
+  nav { width: 100%; }
+  nav button { flex: 1; padding: 11px 8px; }
+  .date-pill { display: none; }
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="logo">D</div>
+      <div>
+        <h1>daymark<span style="color:var(--green)">.</span></h1>
+        <p>Your daily progress, in one place.</p>
+      </div>
+    </div>
+    <div class="date-pill" id="todayLabel"></div>
+  </header>
+
+  <nav>
+    <button class="active" data-page="tasks">✓ &nbsp; Tasks</button>
+    <button data-page="progress">↗ &nbsp; Progress</button>
+    <button data-page="about">◎ &nbsp; About Me</button>
+  </nav>
+
+  <main>
+    <section id="tasks" class="page active">
+      <div class="eyebrow">Your day starts here</div>
+      <h2>Make today count.</h2>
+      <p class="subtitle">Small wins add up. Focus on what matters and keep moving forward.</p>
+
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-label">Completed today</div>
+          <div class="stat-number" id="todayCount">0</div>
+          <div class="stat-note">Tasks finished today</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Still to do</div>
+          <div class="stat-number" id="remainingCount">0</div>
+          <div class="stat-note">One step at a time</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">All-time completed</div>
+          <div class="stat-number" id="allTimeCount">0</div>
+          <div class="stat-note">Every completed task counts</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-heading">
+          <h3>My tasks</h3>
+          <span class="small-muted" id="taskCountLabel">0 tasks</span>
+        </div>
+
+        <form class="add-form" id="taskForm">
+          <input id="taskInput" maxlength="180" placeholder="What do you need to get done?" required>
+          <select id="priorityInput" aria-label="Task priority">
+            <option value="normal">Normal priority</option>
+            <option value="high">High priority</option>
+          </select>
+          <button class="primary" type="submit">+ Add task</button>
+        </form>
+
+        <div class="filters">
+          <button class="filter active" data-filter="all">All tasks</button>
+          <button class="filter" data-filter="active">To do</button>
+          <button class="filter" data-filter="done">Completed</button>
+        </div>
+
+        <div class="task-list" id="taskList"></div>
+      </div>
+    </section>
+
+    <section id="progress" class="page">
+      <div class="eyebrow">Consistency over perfection</div>
+      <h2>Your progress.</h2>
+      <p class="subtitle">Look back at what you've accomplished. Every green square represents work you got done.</p>
+
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-label">Last 7 days</div>
+          <div class="stat-number" id="sevenCount">0</div>
+          <div class="stat-note">Tasks completed this week</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Best day</div>
+          <div class="stat-number" id="bestDayCount">0</div>
+          <div class="stat-note" id="bestDayLabel">Keep building</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Days with progress</div>
+          <div class="stat-number" id="activeDays">0</div>
+          <div class="stat-note">Out of the last 90 days</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-heading">
+          <h3>90-day activity</h3>
+          <span class="small-muted">Last 3 months</span>
+        </div>
+        <p class="note">Hover over a square to see the date and the number of tasks completed that day. Brighter green means more tasks completed.</p>
+        <div class="heatmap" id="heatmap" aria-label="90-day task completion calendar"></div>
+        <div class="legend">
+          <span>Less</span>
+          <span class="heat-cell"></span>
+          <span class="heat-cell level-1"></span>
+          <span class="heat-cell level-2"></span>
+          <span class="heat-cell level-3"></span>
+          <span class="heat-cell level-4"></span>
+          <span>More</span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-heading">
+          <h3>Your last 7 days</h3>
+          <span class="small-muted">Daily completions</span>
+        </div>
+        <div class="chart-wrap">
+          <svg id="weekChart" viewBox="0 0 620 245" role="img" aria-label="Line chart of tasks completed each day over the last seven days"></svg>
+        </div>
+        <div class="week-summary">
+          <div>
+            <span>Total completed this week</span><br>
+            <strong id="weekTotal">0</strong>
+          </div>
+          <div style="text-align:right">
+            <span>Daily average</span><br>
+            <strong id="weekAverage">0</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="about" class="page">
+      <div class="eyebrow">The person behind the progress</div>
+      <h2>Built around your goals.</h2>
+      <p class="subtitle">This is your space. Make it yours, remember why you started, and keep improving.</p>
+
+      <div class="profile-hero">
+        <div class="avatar">✦</div>
+        <div class="eyebrow">MY PRODUCTIVITY PROFILE</div>
+        <h2 id="profileHeading">Your Name</h2>
+        <p class="subtitle" id="profileAge">16 years old · Working toward better habits</p>
+      </div>
+
+      <div class="panel">
+        <div class="panel-heading"><h3>My information</h3></div>
+        <form class="profile-form" id="profileForm">
+          <label>
+            What should we call you?
+            <input id="nameInput" maxlength="50" placeholder="Enter your name">
+          </label>
+          <label>
+            Age
+            <input id="ageInput" type="number" min="1" max="120" value="16">
+          </label>
+          <label>
+            My mission statement
+            <textarea id="missionInput" maxlength="600">I'm building better habits, staying productive, and making the most of my time. Every task I finish is a step toward becoming a more focused and capable version of myself.</textarea>
+          </label>
+          <button class="primary" type="submit">Save my profile</button>
+          <p class="note" id="profileSaved" aria-live="polite"></p>
+        </form>
+      </div>
+
+      <div class="panel">
+        <div class="panel-heading"><h3>Your personal mission</h3></div>
+        <p id="missionDisplay" style="line-height:1.9;color:#c5d5c9;margin:0"></p>
+      </div>
+    </section>
+  </main>
+
+  <p class="note" style="text-align:center;margin-top:24px">
+    Your progress is saved in this browser on this device. Keep showing up.
+  </p>
+</div>
+
+<script>
+const STORAGE = {
+  tasks: "daymark_tasks_v2",
+  log: "daymark_daily_log_v2",
+  profile: "daymark_profile_v2"
+};
+
+function load(key, fallback) {
+  try {
+    const value = localStorage.getItem(key);
+    return value ? JSON.parse(value) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+let tasks = load(STORAGE.tasks, []);
+let dailyLog = load(STORAGE.log, {});
+let profile = load(STORAGE.profile, {
+  name: "",
+  age: 16,
+  mission: "I'm building better habits, staying productive, and making the most of my time. Every task I finish is a step toward becoming a more focused and capable version of myself."
+});
+let currentFilter = "all";
+
+function saveTasks() {
+  localStorage.setItem(STORAGE.tasks, JSON.stringify(tasks));
+}
+function saveLog() {
+  localStorage.setItem(STORAGE.log, JSON.stringify(dailyLog));
+}
+function saveProfile() {
+  localStorage.setItem(STORAGE.profile, JSON.stringify(profile));
+}
+
+function dateKey(date = new Date()) {
+  const d = new Date(date);
+  return d.getFullYear() + "-" +
+    String(d.getMonth() + 1).padStart(2, "0") + "-" +
+    String(d.getDate()).padStart(2, "0");
+}
+
+function shiftDate(date, amount) {
+  const d = new Date(date);
+  d.setDate(d.getDate() + amount);
+  return d;
+}
+
+function prettyDate(key, options = { month: "short", day: "numeric" }) {
+  const [y, m, d] = key.split("-").map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString(undefined, options);
+}
+
+function countFor(key) {
+  return Math.max(0, Number(dailyLog[key]) || 0);
+}
+
+function recordCompletion(key, amount) {
+  dailyLog[key] = Math.max(0, countFor(key) + amount);
+  if (dailyLog[key] === 0) delete dailyLog[key];
+  saveLog();
+}
+
+function completeTask(id, checked) {
+  const task = tasks.find(t => t.id === id);
+  if (!task || task.done === checked) return;
+
+  if (checked) {
+    task.done = true;
+    task.completedDate = dateKey();
+    recordCompletion(task.completedDate, 1);
+  } else {
+    task.done = false;
+    if (task.completedDate) recordCompletion(task.completedDate, -1);
+    task.completedDate = null;
+  }
+
+  saveTasks();
+  renderAll();
+}
+
+function addTask(name, priority) {
+  tasks.unshift({
+    id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+    name,
+    priority,
+    done: false,
+    completedDate: null,
+    createdDate: dateKey()
+  });
+  saveTasks();
+  renderAll();
+}
+
+function deleteTask(id) {
+  const task = tasks.find(t => t.id === id);
+  if (!task) return;
+
+  // Keep completed-day totals even after a task is removed.
+  tasks = tasks.filter(t => t.id !== id);
+  saveTasks();
+  renderAll();
+}
+
+function renderTasks() {
+  const list = document.getElementById("taskList");
+  list.replaceChildren();
+
+  const filtered = tasks.filter(t => {
+    if (currentFilter === "active") return !t.done;
+    if (currentFilter === "done") return t.done;
+    return true;
+  });
+
+  document.getElementById("taskCountLabel").textContent =
+    tasks.length + (tasks.length === 1 ? " task" : " tasks");
+
+  if (!filtered.length) {
+    const empty = document.createElement("div");
+    empty.className = "empty";
+    const strong = document.createElement("strong");
+    strong.textContent = currentFilter === "done" ? "Nothing completed yet" :
+      currentFilter === "active" ? "You're all caught up" : "A fresh start";
+    const msg = document.createElement("span");
+    msg.textContent = currentFilter === "done" ? "Finish a task and it will appear here." :
+      currentFilter === "active" ? "Add a task whenever something needs doing." :
+      "Add your first task above and start making progress.";
+    empty.append(strong, msg);
+    list.append(empty);
+    return;
+  }
+
+  filtered.forEach(task => {
+    const row = document.createElement("div");
+    row.className = "task" +
+      (task.done ? " done" : "") +
+      (task.priority === "high" ? " high" : "");
+
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.className = "task-check";
+    checkbox.checked = !!task.done;
+    checkbox.setAttribute("aria-label", "Mark " + task.name + " complete");
+    checkbox.addEventListener("change", () => completeTask(task.id, checkbox.checked));
+
+    const content = document.createElement("div");
+    content.className = "task-content";
+    const name = document.createElement("div");
+    name.className = "task-name";
+    name.textContent = task.name;
+    content.append(name);
+
+    if (task.priority === "high") {
+      const tag = document.createElement("span");
+      tag.className = "priority-tag";
+      tag.textContent = "HIGH PRIORITY";
+      content.append(tag);
+    }
+
+    const del = document.createElement("button");
+    del.className = "delete-btn";
+    del.type = "button";
+    del.textContent = "×";
+    del.title = "Delete task";
+    del.setAttribute("aria-label", "Delete " + task.name);
+    del.addEventListener("click", () => deleteTask(task.id));
+
+    row.append(checkbox, content, del);
+    list.append(row);
+  });
+}
+
+function renderStats() {
+  const today = dateKey();
+  const todayDone = countFor(today);
+  const remaining = tasks.filter(t => !t.done).length;
+  const allTime = Object.values(dailyLog).reduce((sum, n) => sum + Math.max(0, Number(n) || 0), 0);
+
+  document.getElementById("todayCount").textContent = todayDone;
+  document.getElementById("remainingCount").textContent = remaining;
+  document.getElementById("allTimeCount").textContent = allTime;
+}
+
+function renderHeatmap() {
+  const heatmap = document.getElementById("heatmap");
+  heatmap.replaceChildren();
+
+  // Show 90 days, with the most recent day at the end.
+  const today = new Date();
+  const days = [];
+  for (let i = 89; i >= 0; i--) {
+    const d = shiftDate(today, -i);
+    const key = dateKey(d);
+    days.push({ date: d, key, count: countFor(key) });
+  }
+
+  // Pad the beginning so the columns align to weekdays.
+  const firstWeekday = days[0].date.getDay();
+  for (let i = 0; i < firstWeekday; i++) {
+    const pad = document.createElement("div");
+    pad.style.visibility = "hidden";
+    pad.className = "heat-cell";
+    heatmap.append(pad);
+  }
+
+  days.forEach(day => {
+    const cell = document.createElement("div");
+    cell.className = "heat-cell";
+    let level = 0;
+    if (day.count >= 1) level = 1;
+    if (day.count >= 3) level = 2;
+    if (day.count >= 5) level = 3;
+    if (day.count >= 8) level = 4;
+    if (level) cell.classList.add("level-" + level);
+
+    cell.title = prettyDate(day.key, { weekday: "long", month: "long", day: "numeric", year: "numeric" }) +
+      ": " + day.count + (day.count === 1 ? " task completed" : " tasks completed");
+    cell.setAttribute("aria-label", cell.title);
+    heatmap.append(cell);
+  });
+
+  const activeDays = days.filter(d => d.count > 0).length;
+  const best = days.reduce((max, d) => Math.max(max, d.count), 0);
+  document.getElementById("activeDays").textContent = activeDays;
+  document.getElementById("bestDayCount").textContent = best;
+
+  const bestDate = days.find(d => d.count === best && best > 0);
+  document.getElementById("bestDayLabel").textContent =
+    bestDate ? prettyDate(bestDate.key) : "Your next win starts today";
+}
+
+function renderChart() {
+  const svg = document.getElementById("weekChart");
+  svg.replaceChildren();
+
+  const ns = "http://www.w3.org/2000/svg";
+  function el(tag, attrs = {}, parent = svg) {
+    const node = document.createElementNS(ns, tag);
+    Object.entries(attrs).forEach(([key, value]) => node.setAttribute(key, value));
+    parent.append(node);
+    return node;
+  }
+
+  const days = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = shiftDate(new Date(), -i);
+    const key = dateKey(d);
+    days.push({
+      key,
+      label: d.toLocaleDateString(undefined, { weekday: "short" }),
+      count: countFor(key)
+    });
+  }
+
+  const W = 620, H = 245;
+  const left = 37, right = 18, top = 28, bottom = 39;
+  const plotW = W - left - right;
+  const plotH = H - top - bottom;
+  const maxCount = Math.max(4, Math.ceil(Math.max(...days.map(d => d.count)) / 2) * 2);
+  const x = i => left + (plotW * i / 6);
+  const y = v => top + plotH - (v / maxCount) * plotH;
+
+  for (let i = 0; i <= 4; i++) {
+    const val = maxCount * i / 4;
+    el("line", {
+      x1: left, y1: y(val), x2: W - right, y2: y(val),
+      class: "chart-grid"
+    });
+    const txt = el("text", {
+      x: left - 10, y: y(val) + 4, "text-anchor": "end", class: "chart-label"
+    });
+    txt.textContent = Math.round(val);
+  }
+
+  const defs = el("defs");
+  const gradient = el("linearGradient", {
+    id: "lineGradient", x1: "0%", y1: "0%", x2: "100%", y2: "0%"
+  }, defs);
+  el("stop", { offset: "0%", "stop-color": "#b7d85a" }, gradient);
+  el("stop", { offset: "50%", "stop-color": "#73df82" }, gradient);
+  el("stop", { offset: "100%", "stop-color": "#4dff9b" }, gradient);
+
+  const areaGradient = el("linearGradient", {
+    id: "areaGradient", x1: "0%", y1: "0%", x2: "0%", y2: "100%"
+  }, defs);
+  el("stop", { offset: "0%", "stop-color": "#65ec98", "stop-opacity": ".28" }, areaGradient);
+  el("stop", { offset: "100%", "stop-color": "#65ec98", "stop-opacity": "0" }, areaGradient);
+
+  const points = days.map((d, i) => [x(i), y(d.count)]);
+  const linePath = points.map((p, i) => (i ? "L" : "M") + p[0] + "," + p[1]).join(" ");
+  const areaPath = linePath + ` L ${x(6)},${top + plotH} L ${x(0)},${top + plotH} Z`;
+
+  el("path", { d: areaPath, fill: "url(#areaGradient)" });
+  el("path", {
+    d: linePath, fill: "none", stroke: "url(#lineGradient)",
+    "stroke-width": 3.5, "stroke-linecap": "round", "stroke-linejoin": "round"
+  });
+
+  days.forEach((day, i) => {
+    const px = x(i), py = y(day.count);
+    el("circle", {
+      cx: px, cy: py, r: 5, fill: "#72f5a0", stroke: "#102117", "stroke-width": 2
+    });
+    const val = el("text", {
+      x: px, y: Math.max(top - 5, py - 12),
+      "text-anchor": "middle", class: "chart-value"
+    });
+    val.textContent = day.count;
+
+    const label = el("text", {
+      x: px, y: H - 13, "text-anchor": "middle", class: "chart-label"
+    });
+    label.textContent = day.label;
+  });
+
+  const total = days.reduce((sum, d) => sum + d.count, 0);
+  document.getElementById("sevenCount").textContent = total;
+  document.getElementById("weekTotal").textContent = total;
+  document.getElementById("weekAverage").textContent = (total / 7).toFixed(1);
+}
+
+function renderProfile() {
+  const name = profile.name.trim() || "Your Name";
+  document.getElementById("profileHeading").textContent = name;
+  document.getElementById("profileAge").textContent =
+    (profile.age || 16) + " years old · Working toward better habits";
+  document.getElementById("nameInput").value = profile.name || "";
+  document.getElementById("ageInput").value = profile.age || 16;
+  document.getElementById("missionInput").value = profile.mission || "";
+  document.getElementById("missionDisplay").textContent = profile.mission ||
+    "Set a mission statement to remind yourself what you're working toward.";
+}
+
+function renderAll() {
+  renderTasks();
+  renderStats();
+  renderHeatmap();
+  renderChart();
+  renderProfile();
+}
+
+document.getElementById("taskForm").addEventListener("submit", event => {
+  event.preventDefault();
+  const input = document.getElementById("taskInput");
+  const priority = document.getElementById("priorityInput");
+  const name = input.value.trim();
+  if (!name) return;
+
+  addTask(name, priority.value);
+  input.value = "";
+  priority.value = "normal";
+  input.focus();
+});
+
+document.querySelectorAll("nav button").forEach(button => {
+  button.addEventListener("click", () => {
+    document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+    button.classList.add("active");
+    document.getElementById(button.dataset.page).classList.add("active");
+    renderChart();
+  });
+});
+
+document.querySelectorAll(".filter").forEach(button => {
+  button.addEventListener("click", () => {
+    document.querySelectorAll(".filter").forEach(b => b.classList.remove("active"));
+    button.classList.add("active");
+    currentFilter = button.dataset.filter;
+    renderTasks();
+  });
+});
+
+document.getElementById("profileForm").addEventListener("submit", event => {
+  event.preventDefault();
+  profile = {
+    name: document.getElementById("nameInput").value.trim(),
+    age: Number(document.getElementById("ageInput").value) || 16,
+    mission: document.getElementById("missionInput").value.trim()
+  };
+  saveProfile();
+  renderProfile();
+  document.getElementById("profileSaved").textContent = "Profile saved successfully.";
+});
+
+document.getElementById("todayLabel").textContent =
+  new Date().toLocaleDateString(undefined, {
+    weekday: "short", month: "short", day: "numeric", year: "numeric"
+  });
+
+renderAll();
+</script>
+</body>
+</html>
